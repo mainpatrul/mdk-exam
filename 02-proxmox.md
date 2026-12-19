@@ -44,7 +44,7 @@
 - **Образ mariadb**: в `compose.yaml` указан `image: mariadb` (это `latest`), а в архиве из ISO лежит `mariadb:10.11`. Без `docker tag` compose полезет в интернет
 - **compose.yaml**: в тетради `compose.yml`, в ISO файл называется `compose.yaml`
 - **realm join**: в тетради `-U -v Administrator@...` - похоже на опечатку, у нас `-v -U ... au-team.irpo`. Если не сработает - попробовать вариант тетради
-- **Пакеты**: `nfs-utils` вместо `exportfs`; `mdadm`, `chrony` и клиент домена ставим явно (в чистой системе могут отсутствовать)
+- **Пакеты**: `nfs-utils` вместо `exportfs`; `chrony` ставим явно (в чистой системе может отсутствовать)
 - **firewalld на BR-SRV**: выключаем, иначе режет Samba и Docker (HQ-SRV и роутеры выключены ещё в Модуле 1)
 - **fstab на HQ-CLI**: добавлен `_netdev`, чтобы NFS монтировался после поднятия сети
 - **Кавычки**: везде прямые `"`. «Ёлочки» и “фигурные” из Word ломают `/etc/hosts` и sudoers
@@ -176,7 +176,6 @@ exit
 ### HQ-SRV: создать и подключить RAID0
 
 ```bash
-dnf install mdadm -y
 lsblk                  # проверить два дополнительных диска по 1G
 fdisk /dev/sdb         # g, n, Enter 3 раза, w
 fdisk /dev/sdc         # то же
