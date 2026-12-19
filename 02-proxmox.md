@@ -1,8 +1,10 @@
-# Задание 2 (Модуль 2) - Организация сетевого администрирования (Proxmox, ens18/19/20)
+# Модуль 2 — Организация сетевого администрирования
+
+Единый гайд для тренировки в Proxmox и сдачи в VMware Workstation. Имя файла `02-proxmox.md` сохранено.
 
 Источники: `Рабочая_тетраль_ДЭ_Модуль_2_финал_поверенно.docx` (команды), `Additional.iso` (имена файлов, compose.yaml), адреса - `00-interfaces-addressing.md`.
 Отчёт: ФамилияУчастникаЗадание2 - скриншоты пунктов "в отчёт", читаемые.
-Статус: команды прогнаны на стенде 2026-11-02, настройка переживает холодный запуск всех ВМ. Тогда шли по устройствам, порядок по пунктам целиком не прогонялся.
+Статус: команды проверены на своём стенде Proxmox 2026-11-02, настройка переживает холодный запуск всех ВМ. Тогда шли по устройствам. В текущем порядке по пунктам и на экзаменационном стенде VMware гайд целиком ещё не прогонялся.
 
 Настройка разложена **по пунктам тетради** - номер раздела = номер задания, внутри указано, на какой ВМ что делать.
 
@@ -19,6 +21,21 @@
 | 7 | Веб-приложение | HQ-SRV | да |
 | 8 | Проброс портов | BR-RTR, HQ-RTR | да |
 | 9 | Яндекс Браузер | HQ-CLI | да |
+
+## Тренировка и сдача
+
+Команды внутри гостевой РЕД ОС одинаковы для Proxmox и VMware. Пометки **«На сдаче в VMware»** стоят рядом с действиями, которые зависят от среды.
+
+| Что проверить | Свой стенд Proxmox | На сдаче в VMware |
+|---|---|---|
+| Сетевые интерфейсы | В нашей схеме `ens18`, `ens19`, `ens20` | В тетради `ens33`, `ens34`, `ens35`. Фактические имена проверить командой `ip -br a` |
+| IP-адреса | Адреса из раздела ниже | Сверить с выданной схемой. Если отличаются, подставлять экзаменационные адреса во все команды и конфигурации |
+| Samba DC на BR-SRV | Уже подготовлен в исходном состоянии тренировки | По уточнению об условиях экзамена уже подготовлен. Пункт 1 начинается с политики, пользователей и группы |
+| Пароль администратора домена | Пароль указан в примерах команд | Использовать пароль, выданный техэкспертом |
+| Диски для RAID0 | В примерах два дополнительных диска `/dev/sdb` и `/dev/sdc` | Перед разметкой проверить `lsblk`, выбрать два диска по 1 ГБ. Имена могут отличаться |
+| Additional.iso | Образ должен быть подключён к нужной ВМ | Подключить через настройки VMware перед `mount`, как указано в пунктах 6 и 7 |
+
+Имена интерфейсов подбирать по подключённым сетям, а не только по номеру в названии. Сам порядок выполнения пунктов общий для обеих сред.
 
 ## Где мы отличаемся от тетради (и почему)
 
@@ -56,62 +73,10 @@
 - [ ] hquser1-5 в группе hq, могут входить на HQ-CLI
 - [ ] sudo для группы hq: только cat, grep, id
 
-### Samba DC: тетрадь и условия экзамена
-
-По нашим заметкам к заданию DC на экзамене может быть **уже установлен и работать** (без пользователей, групп и OU), а тетрадь разворачивает его с нуля. Перед началом проверить на BR-SRV:
-```bash
-systemctl is-active samba
-samba-tool domain info 127.0.0.1
-```
-Если отвечает - блок "Развернуть контроллер домена" пропустить и начать с `kinit`. Пароль administrator - уточнить у техэксперта.
-
-### HQ-SRV: DNS
-Шаг из тетради перед настройкой домена:
-```bash
-systemctl restart named
-nslookup br-srv.au-team.irpo 127.0.0.1
-```
-
-### BR-SRV: развернуть контроллер домена
-> Пропустить, если DC уже работает (см. выше).
-
-```bash
-systemctl disable --now firewalld     # иначе режет Samba и Docker
-dnf install -y samba* krb5*
-mv /etc/samba/smb.conf /etc/samba/smb.conf.bak
-mv /etc/krb5.conf /etc/krb5.conf.bak
-nano /etc/krb5.conf.d/crypto-policies
-```
-Курсор на строку `permitted_enctypes`, `Ctrl+K`, затем три раза `Ctrl+U` - будет три одинаковые строки. У первых двух поменять только начало:
-```
-[libdefaults]
-default_tgs_enctypes = <значение как было>
-default_tkt_enctypes = <значение как было>
-permitted_enctypes = <значение как было>
-```
-```bash
-samba-tool domain provision --use-rfc2307 --interactive
-```
-Enter 3 раза, на `DNS backend` написать **NONE**, пароль администратора P@ssw0rd два раза.
-
-```bash
-cp /var/lib/samba/private/krb5.conf /etc/krb5.conf
-nano /etc/krb5.conf
-```
-В `[realms]` добавить `kdc`:
-```
-AU-TEAM.IRPO = {
-        default_domain = au-team.irpo
-        kdc = br-srv.au-team.irpo
-}
-```
-```bash
-systemctl enable --now samba
-```
-> Службы `smb`, `nmb`, `winbind`, `krb5kdc` **не запускать** - HQ-CLI не войдёт в домен. Если запустил - перезагрузить BR-SRV.
+Контроллер домена Samba DC на BR-SRV уже подготовлен: на нашем стенде это снапшот `m1dc`, на экзамене — исходное состояние по уточнению пользователя. Начинать с блока ниже. Разворачивать домен повторно и менять параметры шифрования Kerberos не нужно. Пароль администратора домена на экзамене выдаёт техэксперт.
 
 ### BR-SRV: политика, пользователи, группа
-> firewalld на BR-SRV выключить и тогда, когда DC уже работал и блок выше пропущен: `systemctl disable --now firewalld`.
+> На BR-SRV выключить firewalld: `systemctl disable --now firewalld` — иначе он может блокировать Samba и Docker.
 
 ```bash
 kinit administrator@AU-TEAM.IRPO      # P@ssw0rd
@@ -120,6 +85,12 @@ samba-tool domain passwordsettings show
 samba-tool group add hq
 for i in {1..5}; do samba-tool user add hquser$i P@ssw0rd; samba-tool group addmembers hq hquser$i; done
 samba-tool group listmembers hq
+```
+
+### HQ-SRV: DNS
+```bash
+systemctl restart named
+nslookup br-srv.au-team.irpo 127.0.0.1
 ```
 
 ### HQ-CLI: ввод в домен
@@ -159,7 +130,6 @@ ad_server = br-srv.au-team.irpo
 ```bash
 systemctl restart sssd
 ```
-Настройки -> Сетевые учётные записи -> Kerberos -> `administrator@AU-TEAM.IRPO`, пароль P@ssw0rd.
 
 ### HQ-CLI: sudo для группы hq
 ```bash
@@ -188,9 +158,25 @@ exit
 - [ ] RAID0 из двух дисков 1 ГБ, md0, конфиг в /etc/mdadm.conf
 - [ ] ext4, автомонтирование в /raid
 
+> [!IMPORTANT]
+> **На сдаче в VMware — создать два диска по 1 ГБ на HQ-SRV**
+>
+> На экзаменационной HQ-SRV дополнительных дисков изначально нет. На нашем стенде Proxmox они уже созданы — этот блок пропустить.
+>
+> 1. Штатно выключить HQ-SRV из РЕД ОС командой `poweroff`.
+> 2. В VMware выбрать **HQ-SRV → Edit virtual machine settings → Hardware → Add…**.
+> 3. Выбрать **Hard Disk → Next → SCSI → Next**.
+> 4. Выбрать **Create a new virtual disk → Next**.
+> 5. В **Maximum disk size (GB)** указать **1**. Галочку **Allocate all disk space now** оставить снятой. Выбрать **Store virtual disk as a single file → Next**.
+> 6. Для первого диска задать имя `HQ-SRV-raid1.vmdk` и нажать **Finish**.
+> 7. Повторить шаги 2–6 для второго диска, также **1 ГБ**, имя `HQ-SRV-raid2.vmdk`.
+> 8. Убедиться, что в Hardware появились два дополнительных Hard Disk по 1 ГБ. Нажать **OK**, включить HQ-SRV.
+
+### HQ-SRV: создать и подключить RAID0
+
 ```bash
 dnf install mdadm -y
-lsblk                  # должны быть sdb и sdc
+lsblk                  # проверить два дополнительных диска по 1G
 fdisk /dev/sdb         # g, n, Enter 3 раза, w
 fdisk /dev/sdc         # то же
 mdadm --create /dev/md0 --level=0 --raid-devices=2 /dev/sdb1 /dev/sdc1
@@ -361,7 +347,14 @@ ansible -m ping all    # 4 раза SUCCESS и pong
 
 - [ ] образы из ISO, compose.yaml из ISO, testapp на порту 8080
 
-PS: при сдаче в VMware перед `mount` подключить ISO в настройках этой ВМ: CD/DVD driver 1 > Use ISO image file > Browse > Additional.iso > Open > OK, в уведомлении согласиться, снова настройки ВМ > CD/DVD driver 1 > Connected > OK
+> [!IMPORTANT]
+> **На сдаче в VMware — подключить Additional.iso**
+>
+> Перед `mount` подключить образ именно к этой ВМ.
+>
+> 1. Открыть настройки ВМ → **CD/DVD → Use ISO image file → Browse → Additional.iso → Open → OK**.
+> 2. Если появится уведомление, согласиться.
+> 3. Снова открыть настройки **CD/DVD**, включить **Connected** и нажать **OK**.
 
 ```bash
 mount /dev/cdrom /mnt
@@ -388,7 +381,14 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080   # 200; curl -I 
 - [ ] apache, mariadb, БД webdb, пользователь web
 - [ ] index.php и logo.png в корне сайта
 
-PS: при сдаче в VMware перед `mount` подключить ISO в настройках этой ВМ: CD/DVD driver 1 > Use ISO image file > Browse > Additional.iso > Open > OK, в уведомлении согласиться, снова настройки ВМ > CD/DVD driver 1 > Connected > OK
+> [!IMPORTANT]
+> **На сдаче в VMware — подключить Additional.iso**
+>
+> Перед `mount` подключить образ именно к этой ВМ.
+>
+> 1. Открыть настройки ВМ → **CD/DVD → Use ISO image file → Browse → Additional.iso → Open → OK**.
+> 2. Если появится уведомление, согласиться.
+> 3. Снова открыть настройки **CD/DVD**, включить **Connected** и нажать **OK**.
 
 ```bash
 mount /dev/cdrom /mnt
