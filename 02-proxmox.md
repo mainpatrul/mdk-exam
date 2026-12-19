@@ -98,7 +98,6 @@ nslookup br-srv.au-team.irpo 127.0.0.1
 ### HQ-CLI: ввод в домен
 ```bash
 sudo -i                # если вошёл обычным пользователем
-dnf install realmd sssd oddjob oddjob-mkhomedir adcli samba-common-tools krb5-workstation -y
 echo "172.30.200.10 au-team.irpo" >> /etc/hosts
 nano /etc/krb5.conf
 ```
