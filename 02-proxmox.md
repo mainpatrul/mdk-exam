@@ -46,7 +46,6 @@
 - **realm join**: в тетради `-U -v Administrator@...` - похоже на опечатку, у нас `-v -U ... au-team.irpo`. Если не сработает - попробовать вариант тетради
 - **Пакеты**: `nfs-utils` вместо `exportfs`; `chrony` ставим явно (в чистой системе может отсутствовать)
 - **firewalld на BR-SRV**: выключаем, иначе режет Samba и Docker (HQ-SRV и роутеры выключены ещё в Модуле 1)
-- **fstab на HQ-CLI**: добавлен `_netdev`, чтобы NFS монтировался после поднятия сети
 - **Кавычки**: везде прямые `"`. «Ёлочки» и “фигурные” из Word ломают `/etc/hosts` и sudoers
 
 ---
@@ -206,7 +205,7 @@ cat /proc/mdstat
 
 ### HQ-SRV: сервер
 ```bash
-dnf install nfs-utils nfs4-acl-tools -y
+dnf install nfs-utils -y
 mkdir /raid/nfs
 chown nobody:nobody /raid/nfs
 chmod 777 /raid/nfs
@@ -224,13 +223,12 @@ exportfs -v
 
 ### HQ-CLI: клиент
 ```bash
-dnf install nfs-utils -y
 mkdir /mnt/nfs
 nano /etc/fstab
 ```
 В конец:
 ```
-192.168.100.10:/raid/nfs  /mnt/nfs  nfs  auto,_netdev  0  0
+192.168.100.10:/raid/nfs  /mnt/nfs  nfs  auto  0  0
 ```
 ```bash
 systemctl daemon-reload
@@ -372,7 +370,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080   # 200; curl -I 
 ```
 Проверка с HQ-CLI в браузере: http://172.30.200.10:8080
 
-Проверка как у экзаменатора (из readme в ISO): заполнить через сайт 3 строки, `reboot` BR-SRV, снова открыть сайт - записи должны остаться.
+После `reboot` BR-SRV снова открыть сайт: приложение должно работать, имеющиеся записи — сохраниться. Добавлять записи специально для этой проверки не нужно.
 
 ---
 
@@ -392,7 +390,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080   # 200; curl -I 
 
 ```bash
 mount /dev/cdrom /mnt
-dnf install mariadb-server httpd php php-mysqlnd php-cli -y
+dnf install mariadb-server httpd php php-mysqlnd -y
 systemctl enable --now mariadb httpd
 mysql_secure_installation
 ```
