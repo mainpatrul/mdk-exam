@@ -418,7 +418,6 @@ $dbname = "webdb";
 ```
 ```bash
 systemctl restart httpd
-curl -s http://localhost | head
 ```
 Проверка с HQ-CLI в браузере: http://192.168.100.10
 
