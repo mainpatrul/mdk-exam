@@ -364,7 +364,6 @@ docker images
 cp /mnt/docker/compose.yaml .
 docker-compose -f compose.yaml up -d
 docker ps                                    # контейнеры db и testapp
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080   # 200; curl -I даёт 405, testapp не принимает HEAD
 ```
 Проверка с HQ-CLI в браузере: http://172.30.200.10:8080
 
