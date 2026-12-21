@@ -43,7 +43,7 @@
 
 - **Образ mariadb**: в `compose.yaml` указан `image: mariadb` (это `latest`), а в архиве из ISO лежит `mariadb:10.11`. Без `docker tag` compose полезет в интернет
 - **compose.yaml**: в тетради `compose.yml`, в ISO файл называется `compose.yaml`
-- **realm join**: в тетради `-U -v Administrator@...` - похоже на опечатку, у нас `-v -U ... au-team.irpo`. Если не сработает - попробовать вариант тетради
+- **realm join**: используем без аргументов — имя домена определяется из настроек, полученных по DHCP
 - **Пакеты**: `nfs-utils` вместо `exportfs`; `chrony` ставим явно (в чистой системе может отсутствовать)
 - **firewalld на BR-SRV**: выключаем, иначе режет Samba и Docker (HQ-SRV и роутеры выключены ещё в Модуле 1)
 - **Кавычки**: везде прямые `"`. «Ёлочки» и “фигурные” из Word ломают `/etc/hosts` и sudoers
@@ -114,9 +114,9 @@ AU-TEAM.IRPO = {
 au-team.irpo = AU-TEAM.IRPO
 ```
 ```bash
-realm join -v -U Administrator@AU-TEAM.IRPO au-team.irpo     # P@ssw0rd
+realm join
 ```
-В конце должно быть `Successfully enrolled machine in realm`.
+При запросе пароля Administrator ввести `P@ssw0rd` (на экзамене — пароль, выданный техэкспертом). При успешном присоединении команда может завершиться без сообщения.
 
 ```bash
 nano /etc/sssd/sssd.conf
