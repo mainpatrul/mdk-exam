@@ -140,6 +140,11 @@ nano /etc/sudoers
 ```
 ```bash
 visudo -c
+```
+
+### HQ-CLI: проверка доменного пользователя и прав sudo
+
+```bash
 id hquser1@AU-TEAM.IRPO
 su - hquser1@AU-TEAM.IRPO
 sudo cat /etc/hosts | grep au-team
