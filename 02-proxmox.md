@@ -436,8 +436,8 @@ systemctl restart httpd
 - [ ] 8080 -> testapp на BR-SRV, 2027 -> SSH на BR-SRV
 
 ```bash
-iptables -t nat -A PREROUTING -p tcp -m tcp -d 172.16.2.2 --dport 8080 -j DNAT --to-destination 172.30.200.10:8080
-iptables -t nat -A PREROUTING -p tcp -m tcp -d 172.16.2.2 --dport 2027 -j DNAT --to-destination 172.30.200.10:2027
+iptables -t nat -A PREROUTING -p tcp -d 172.16.2.2 --dport 8080 -j DNAT --to 172.30.200.10:8080
+iptables -t nat -A PREROUTING -p tcp -d 172.16.2.2 --dport 2027 -j DNAT --to 172.30.200.10:2027
 iptables-save > /etc/sysconfig/iptables
 iptables -t nat -L PREROUTING -n
 ```
@@ -446,8 +446,8 @@ iptables -t nat -L PREROUTING -n
 - [ ] 8080 -> веб-приложение HQ-SRV (**порт 80**), 2027 -> SSH на HQ-SRV
 
 ```bash
-iptables -t nat -A PREROUTING -p tcp -m tcp -d 172.16.1.2 --dport 8080 -j DNAT --to-destination 192.168.100.10:80
-iptables -t nat -A PREROUTING -p tcp -m tcp -d 172.16.1.2 --dport 2027 -j DNAT --to-destination 192.168.100.10:2027
+iptables -t nat -A PREROUTING -p tcp -d 172.16.1.2 --dport 8080 -j DNAT --to 192.168.100.10:80
+iptables -t nat -A PREROUTING -p tcp -d 172.16.1.2 --dport 2027 -j DNAT --to 192.168.100.10:2027
 iptables-save > /etc/sysconfig/iptables
 iptables -t nat -L PREROUTING -n
 ```
