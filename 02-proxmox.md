@@ -404,8 +404,7 @@ mysql -u root -p       # P@ssw0rd
 ```sql
 CREATE USER 'web'@'localhost' IDENTIFIED BY 'P@ssw0rd';
 CREATE DATABASE webdb DEFAULT CHARACTER SET utf8;
-GRANT ALL PRIVILEGES ON webdb.* TO 'web'@'localhost';
-flush privileges;
+GRANT ALL ON webdb.* TO 'web'@'localhost';
 \q
 ```
 ```bash
