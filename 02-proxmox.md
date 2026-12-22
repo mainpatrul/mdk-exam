@@ -210,7 +210,6 @@ cat /proc/mdstat
 ```bash
 dnf install nfs-utils -y
 mkdir /raid/nfs
-chown nobody:nobody /raid/nfs
 chmod 777 /raid/nfs
 nano /etc/exports
 ```
