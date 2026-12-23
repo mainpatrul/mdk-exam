@@ -41,7 +41,7 @@
 
 ## Где мы отличаемся от тетради (и почему)
 
-- **Образ mariadb**: в `compose.yaml` указан `image: mariadb` (это `latest`), а в архиве из ISO лежит `mariadb:10.11`. Без `docker tag` compose полезет в интернет
+- **Образ mariadb**: в актуальном `compose.yaml` указан `image: mariadb:10.11`, соответствующий образу из ISO.
 - **compose.yaml**: в тетради `compose.yml`, в ISO файл называется `compose.yaml`
 - **realm join**: используем без аргументов — имя домена определяется из настроек, полученных по DHCP
 - **Пакеты**: `nfs-utils` вместо `exportfs`; `chrony` ставим явно (в чистой системе может отсутствовать)
@@ -363,7 +363,6 @@ systemctl enable --now docker
 docker --version
 docker load < /mnt/docker/site_latest.tar
 docker load < /mnt/docker/mariadb_latest.tar
-docker tag mariadb:10.11 mariadb:latest      # compose ищет mariadb:latest
 docker images
 cp /mnt/docker/compose.yaml .
 docker-compose -f compose.yaml up -d
@@ -499,7 +498,6 @@ curl -s -o /dev/null -w "%{http_code}\n" http://172.16.2.2:8080
 | hquser1 не находится                             | кэш sssd или нет ad_server                          | `sss_cache -E`, `systemctl restart sssd`                                              |
 | sudo просит пароль или отказывает на cat         | опечатка или "фигурные" кавычки                     | `visudo -c`, `sudo -l`                                                                |
 | samba/nfs/httpd не работают без явной ошибки     | SELinux                                             | `getenforce`, временно `setenforce 0`, `journalctl -xe`                               |
-| docker-compose качает mariadb или падает на pull | нет тега latest                                     | `docker tag mariadb:10.11 mariadb:latest`                                             |
 | index.php показывает код или ошибку 503          | не запущен обработчик php                           | `dnf install php-fpm -y`, `systemctl enable --now php-fpm`, `systemctl restart httpd` |
 | index.php: ошибка подключения к БД               | неверные данные в файле                             | начало `/var/www/html/index.php`, `mysql -u web -p webdb`                             |
 | Проброс 8080 не открывается                      | сервис не отвечает внутри или опечатка в правиле    | `curl` с роутера на адрес сервера, `iptables -t nat -L -n -v`                         |
